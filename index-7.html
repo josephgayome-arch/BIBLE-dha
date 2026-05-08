@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#c9a84c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DHA Holy Bible – KJV</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --gold-dark: #8a6f2e;
+    --bg: #07070d;
+    --bg2: #0f0f1a;
+    --bg3: #161625;
+    --bg4: #1e1e30;
+    --text: #f0e8d0;
+    --text2: #b8a882;
+    --text3: #7a6f58;
+    --accent: #4a90d9;
+    --danger: #e05050;
+    --success: #50c878;
+    --radius: 14px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.6);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Crimson Text', serif; }
+
+  /* SPLASH */
+  #splash {
+    position: fixed; inset: 0; background: var(--bg);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 999; transition: opacity 0.6s;
+  }
+  #splash .cross { font-size: 60px; margin-bottom: 16px; animation: glow 2s infinite alternate; }
+  @keyframes glow { from { text-shadow: 0 0 10px var(--gold); } to { text-shadow: 0 0 30px var(--gold-light), 0 0 60px var(--gold); } }
+  #splash h1 { font-family: 'Cinzel', serif; font-size: 28px; color: var(--gold); letter-spacing: 2px; }
+  #splash p { color: var(--text3); font-size: 14px; margin-top: 8px; }
+  #splash .sub { margin-top: 4px; font-size: 13px; color: var(--gold-dark); letter-spacing: 1px; }
+  #splash .loader { margin-top: 32px; width: 120px; height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  #splash .loader-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); width: 0; animation: load 2s ease forwards; }
+  @keyframes load { to { width: 100%; } }
+
+  /* LAYOUT */
+  #app { display: flex; flex-direction: column; height: 100%; }
+  #header {
+    background: linear-gradient(135deg, var(--bg2), var(--bg3));
+    border-bottom: 1px solid var(--gold-dark);
+    padding: 12px 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+  #header .logo { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold); display: flex; align-items: center; gap: 8px; }
+  #header .logo span { font-size: 20px; }
+  #header .subtitle { font-size: 11px; color: var(--text3); font-family: 'Crimson Text', serif; }
+  #header .search-btn { background: none; border: 1px solid var(--bg4); color: var(--text2); padding: 6px 10px; border-radius: 8px; font-size: 16px; cursor: pointer; }
+
+  #content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* BOTTOM NAV */
+  #nav {
+    display: flex; background: var(--bg2); border-top: 1px solid var(--bg4);
+    flex-shrink: 0; padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 10px 4px; cursor: pointer; border: none; background: none;
+    color: var(--text3); font-family: 'Crimson Text', serif; font-size: 11px; gap: 3px;
+    transition: color 0.2s;
+  }
+  .nav-btn .icon { font-size: 22px; }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn.active .icon { filter: drop-shadow(0 0 6px var(--gold)); }
+
+  /* AUDIO BAR */
+  #audio-bar {
+    background: linear-gradient(135deg, var(--bg3), var(--bg4));
+    border-top: 1px solid var(--gold-dark);
+    padding: 10px 16px;
+    flex-shrink: 0;
+    display: none;
+  }
+  #audio-bar.visible { display: block; }
+  .audio-title { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .audio-controls { display: flex; align-items: center; gap: 8px; }
+  .audio-controls .ctrl-btn {
+    background: var(--bg2); border: 1px solid var(--bg4); color: var(--text);
+    width: 36px; height: 36px; border-radius: 50%; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .audio-controls .ctrl-btn:active { transform: scale(0.92); }
+  .audio-controls .play-btn { background: var(--gold); color: var(--bg); width: 44px; height: 44px; font-size: 20px; border: none; }
+  .audio-controls .play-btn:hover { background: var(--gold-light); }
+  .repeat-section { display: flex; align-items: center; gap: 6px; margin-left: 4px; flex: 1; }
+  .repeat-label { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+  .repeat-select {
+    background: var(--bg2); border: 1px solid var(--gold-dark); color: var(--gold);
+    padding: 4px 8px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    font-family: 'Cinzel', serif; flex-shrink: 0;
+  }
+  .repeat-progress { font-size: 12px; color: var(--gold-light); flex: 1; text-align: right; }
+  .progress-bar-wrap { height: 3px; background: var(--bg2); border-radius: 2px; margin-top: 6px; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold)); border-radius: 2px; width: 0; transition: width 0.3s; }
+
+  /* SCREENS */
+  .screen { display: none; padding: 16px; }
+  .screen.active { display: block; }
+
+  /* BIBLE SCREEN */
+  .section-title {
+    font-family: 'Cinzel', serif; font-size: 14px; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-dark), transparent); }
+
+  .breadcrumb { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+  .breadcrumb-item { font-size: 13px; color: var(--text3); cursor: pointer; padding: 4px 8px; background: var(--bg3); border-radius: 6px; }
+  .breadcrumb-item:hover { color: var(--gold); }
+  .breadcrumb-sep { color: var(--text3); font-size: 12px; }
+  .breadcrumb-item.current { color: var(--gold); font-weight: 600; }
+
+  /* TESTAMENT TABS */
+  .testament-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .tab-btn {
+    flex: 1; padding: 10px; border: 1px solid var(--bg4); background: var(--bg3);
+    color: var(--text2); border-radius: var(--radius); font-family: 'Cinzel', serif;
+    font-size: 13px; cursor: pointer; transition: all 0.2s;
+  }
+  .tab-btn.active { background: linear-gradient(135deg, var(--gold-dark), var(--gold)); color: var(--bg); border-color: var(--gold); }
+
+  /* BOOK GRID */
+  .book-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .book-card {
+    background: var(--bg3); border: 1px solid var(--bg4); border-radius: var(--radius);
+    padding: 12px 8px; text-align: center; cursor: pointer;
+    transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .book-card:active { transform: scale(0.96); }
+  .book-card:hover { border-color: var(--gold-dark); background: var(--bg4); }
+  .book-card .bname { font-family: 'Cinzel', serif; font-size: 11px; color: var(--text); line-height: 1.3; }
+  .book-card .bnum { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  /* CHAPTER GRID */
+  .chapter-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .ch-btn {
+    background: var(--bg3); border: 1px solid var(--bg4); border-radius: 10px;
+    padding: 14px 4px; text-align: center; cursor: pointer; font-family: 'Cinzel', serif;
+    font-size: 14px; color: var(--text2); transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .ch-btn:active { transform: scale(0.94); }
+  .ch-btn:hover { border-color: var(--gold); color: var(--gold); background: var(--bg4); }
+  .ch-btn .play-icon { font-size: 10px; color: var(--text3); }
+
+  /* VERSE LIST */
+  .chapter-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .chapter-name { font-family: 'Cinzel', serif; font-size: 20px; color: var(--gold); }
+  .play-chapter-btn {
+    background: var(--gold); color: var(--bg); border: none; border-radius: var(--radius);
+    padding: 8px 16px; font-family: 'Cinzel', serif; font-size: 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: background 0.2s;
+  }
+  .play-chapter-btn:hover { background: var(--gold-light); }
+
+  .verse-item {
+    display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--bg3);
+    cursor: pointer; transition: background 0.15s; border-radius: 8px; padding: 10px 8px;
+    margin-bottom: 2px;
+  }
+  .verse-item:hover, .verse-item.playing { background: rgba(201,168,76,0.08); }
+  .verse-item.playing .vnum { background: var(--gold); color: var(--bg); }
+  .vnum {
+    min-width: 28px; height: 28px; background: var(--bg3); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cinzel', serif; font-size: 11px; color: var(--text3);
+    flex-shrink: 0; transition: all 0.2s; margin-top: 2px;
+  }
+  .vtext { font-size: 17px; line-height: 1.7; color: var(--text); flex: 1; }
+  .play-verse-btn {
+    background: none; border: 1px solid var(--bg4); color: var(--text3); border-radius: 8px;
+    padding: 4px 8px; font-size: 14px; cursor: pointer; flex-shrink: 0; margin-top: 4px;
+    transition: all 0.2s;
+  }
+  .play-verse-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.1); }
+
+  /* LOADING */
+  .loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; gap: 16px; }
+  .spinner { width: 40px; height: 40px; border: 3px solid var(--bg3); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading p { color: var(--text3); font-size: 14px; }
+
+  .error-msg { text-align: center; padding: 40px 20px; }
+  .error-msg p { color: var(--text3); font-size: 15px; margin-bottom: 16px; }
+  .retry-btn { background: var(--gold); color: var(--bg); border: none; border-radius: var(--radius); padding: 10px 24px; font-family: 'Cinzel', serif; cursor: pointer; }
+
+  /* STUDY SCREEN */
+  .study-book-select {
+    background: var(--bg3); border: 1px solid var(--gold-dark); color: var(--text);
+    padding: 12px; border-radius: var(--radius); font-size: 15px; width: 100%;
+    margin-bottom: 16px; font-family: 'Crimson Text', serif;
+  }
+  .study-card { background: var(--bg3); border: 1px solid var(--bg4); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; }
+  .study-card-title { font-family: 'Cinzel', serif; font-size: 14px; color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .study-card p { font-size: 15px; color: var(--text2); line-height: 1.7; }
+  .key-verse { background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.05)); border-left: 3px solid var(--gold); border-radius: 0 var(--radius) var(--radius) 0; padding: 14px; margin: 8px 0; }
+  .key-verse .ref { font-family: 'Cinzel', serif; font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+  .key-verse .txt { font-style: italic; font-size: 15px; color: var(--text); line-height: 1.6; }
+  .theme-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill { background: var(--bg4); color: var(--text2); padding: 5px 12px; border-radius: 20px; font-size: 12px; border: 1px solid var(--bg3); }
+  .lesson-item { padding: 12px 0; border-bottom: 1px solid var(--bg4); }
+  .lesson-item:last-child { border: none; }
+  .lesson-title { font-family: 'Cinzel', serif; font-size: 13px; color: var(--gold-light); margin-bottom: 6px; }
+  .lesson-text { font-size: 14px; color: var(--text2); line-height: 1.6; }
+
+  /* NOTES SCREEN */
+  .notes-area { width: 100%; background: var(--bg3); border: 1px solid var(--bg4); border-radius: var(--radius); padding: 14px; color: var(--text); font-size: 15px; font-family: 'Crimson Text', serif; min-height: 200px; resize: vertical; }
+  .save-note-btn { background: var(--gold); color: var(--bg); border: none; border-radius: var(--radius); padding: 12px 24px; font-family: 'Cinzel', serif; font-size: 14px; cursor: pointer; margin-top: 12px; width: 100%; }
+  .note-saved { color: var(--success); font-size: 13px; text-align: center; margin-top: 8px; display: none; }
+
+  /* SEARCH */
+  #search-overlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 100; display: none;
+    flex-direction: column;
+  }
+  #search-overlay.open { display: flex; }
+  .search-header { padding: 16px; border-bottom: 1px solid var(--bg4); display: flex; gap: 10px; align-items: center; }
+  .search-input {
+    flex: 1; background: var(--bg3); border: 1px solid var(--bg4); color: var(--text);
+    padding: 12px 14px; border-radius: var(--radius); font-size: 16px; font-family: 'Crimson Text', serif;
+  }
+  .search-close { background: none; border: none; color: var(--text2); font-size: 24px; cursor: pointer; padding: 8px; }
+  .search-results { flex: 1; overflow-y: auto; padding: 16px; }
+  .search-result-item { padding: 12px; background: var(--bg3); border-radius: var(--radius); margin-bottom: 8px; cursor: pointer; }
+  .search-result-item:hover { background: var(--bg4); }
+  .search-ref { font-family: 'Cinzel', serif; font-size: 12px; color: var(--gold); margin-bottom: 4px; }
+  .search-text { font-size: 14px; color: var(--text2); line-height: 1.5; }
+  .search-text em { color: var(--gold); font-style: normal; font-weight: 600; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 140px; left: 50%; transform: translateX(-50%);
+    background: var(--bg3); border: 1px solid var(--gold-dark); color: var(--text);
+    padding: 10px 20px; border-radius: var(--radius); font-size: 14px;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 200; white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="cross">✝</div>
+  <h1>HOLY BIBLE</h1>
+  <p>King James Version</p>
+  <div class="sub">Digital Hustle Academy • Ho, Ghana</div>
+  <div class="loader"><div class="loader-bar"></div></div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay">
+  <div class="search-header">
+    <input class="search-input" id="search-input" placeholder="Search scripture..." type="text">
+    <button class="search-close" onclick="closeSearch()">✕</button>
+  </div>
+  <div class="search-results" id="search-results">
+    <div style="text-align:center;color:var(--text3);padding:40px;font-size:15px;">Type to search the scriptures</div>
+  </div>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div id="header">
+    <div>
+      <div class="logo"><span>✝</span> DHA Holy Bible</div>
+      <div class="subtitle">King James Version</div>
+    </div>
+    <button class="search-btn" onclick="openSearch()">🔍</button>
+  </div>
+
+  <!-- CONTENT AREA -->
+  <div id="content">
+    <!-- BIBLE SCREEN -->
+    <div id="screen-bible" class="screen active">
+      <div id="bible-view"></div>
+    </div>
+
+    <!-- STUDY SCREEN -->
+    <div id="screen-study" class="screen">
+      <div class="section-title">📖 Study Guide & Lessons</div>
+      <select class="study-book-select" id="study-book-select" onchange="loadStudyGuide(this.value)">
+        <option value="">— Select a Book —</option>
+      </select>
+      <div id="study-content"></div>
+    </div>
+
+    <!-- NOTES SCREEN -->
+    <div id="screen-notes" class="screen">
+      <div class="section-title">📝 My Notes</div>
+      <div style="margin-bottom:8px;color:var(--text3);font-size:14px;">Write your personal reflections & notes</div>
+      <textarea class="notes-area" id="notes-area" placeholder="Write your thoughts, prayers, and reflections here..."></textarea>
+      <button class="save-note-btn" onclick="saveNote()">💾 Save Notes</button>
+      <div class="note-saved" id="note-saved">✓ Saved!</div>
+      <div id="saved-notes-list" style="margin-top:20px;"></div>
+    </div>
+  </div>
+
+  <!-- AUDIO PLAYER BAR -->
+  <div id="audio-bar">
+    <div class="audio-title" id="audio-title">Select a verse or chapter to play</div>
+    <div class="audio-controls">
+      <button class="ctrl-btn" onclick="prevTrack()" title="Previous">⏮</button>
+      <button class="ctrl-btn play-btn" id="play-btn" onclick="togglePlay()">▶</button>
+      <button class="ctrl-btn" onclick="stopAudio()" title="Stop">⏹</button>
+      <div class="repeat-section">
+        <span class="repeat-label">Repeat:</span>
+        <select class="repeat-select" id="repeat-select" onchange="updateRepeat()">
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+          <option value="3">3×</option>
+          <option value="5" selected>5×</option>
+          <option value="7">7×</option>
+          <option value="10">10×</option>
+          <option value="15">15×</option>
+          <option value="20">20×</option>
+        </select>
+        <div class="repeat-progress" id="repeat-progress"></div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div id="nav">
+    <button class="nav-btn active" id="nav-bible" onclick="switchTab('bible')">
+      <span class="icon">📖</span>Bible
+    </button>
+    <button class="nav-btn" id="nav-study" onclick="switchTab('study')">
+      <span class="icon">🎓</span>Study
+    </button>
+    <button class="nav-btn" id="nav-notes" onclick="switchTab('notes')">
+      <span class="icon">📝</span>Notes
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ============================================================
+// BIBLE DATA - All 66 books
+// ============================================================
+const BIBLE_BOOKS = {
+  ot: [
+    { name: 'Genesis', abbr: 'gen', chapters: 50 },
+    { name: 'Exodus', abbr: 'exo', chapters: 40 },
+    { name: 'Leviticus', abbr: 'lev', chapters: 27 },
+    { name: 'Numbers', abbr: 'num', chapters: 36 },
+    { name: 'Deuteronomy', abbr: 'deu', chapters: 34 },
+    { name: 'Joshua', abbr: 'jos', chapters: 24 },
+    { name: 'Judges', abbr: 'jdg', chapters: 21 },
+    { name: 'Ruth', abbr: 'rut', chapters: 4 },
+    { name: '1 Samuel', abbr: '1sa', chapters: 31 },
+    { name: '2 Samuel', abbr: '2sa', chapters: 24 },
+    { name: '1 Kings', abbr: '1ki', chapters: 22 },
+    { name: '2 Kings', abbr: '2ki', chapters: 25 },
+    { name: '1 Chronicles', abbr: '1ch', chapters: 29 },
+    { name: '2 Chronicles', abbr: '2ch', chapters: 36 },
+    { name: 'Ezra', abbr: 'ezr', chapters: 10 },
+    { name: 'Nehemiah', abbr: 'neh', chapters: 13 },
+    { name: 'Esther', abbr: 'est', chapters: 10 },
+    { name: 'Job', abbr: 'job', chapters: 42 },
+    { name: 'Psalms', abbr: 'psa', chapters: 150 },
+    { name: 'Proverbs', abbr: 'pro', chapters: 31 },
+    { name: 'Ecclesiastes', abbr: 'ecc', chapters: 12 },
+    { name: 'Song of Solomon', abbr: 'sng', chapters: 8 },
+    { name: 'Isaiah', abbr: 'isa', chapters: 66 },
+    { name: 'Jeremiah', abbr: 'jer', chapters: 52 },
+    { name: 'Lamentations', abbr: 'lam', chapters: 5 },
+    { name: 'Ezekiel', abbr: 'ezk', chapters: 48 },
+    { name: 'Daniel', abbr: 'dan', chapters: 12 },
+    { name: 'Hosea', abbr: 'hos', chapters: 14 },
+    { name: 'Joel', abbr: 'jol', chapters: 3 },
+    { name: 'Amos', abbr: 'amo', chapters: 9 },
+    { name: 'Obadiah', abbr: 'oba', chapters: 1 },
+    { name: 'Jonah', abbr: 'jon', chapters: 4 },
+    { name: 'Micah', abbr: 'mic', chapters: 7 },
+    { name: 'Nahum', abbr: 'nam', chapters: 3 },
+    { name: 'Habakkuk', abbr: 'hab', chapters: 3 },
+    { name: 'Zephaniah', abbr: 'zep', chapters: 3 },
+    { name: 'Haggai', abbr: 'hag', chapters: 2 },
+    { name: 'Zechariah', abbr: 'zec', chapters: 14 },
+    { name: 'Malachi', abbr: 'mal', chapters: 4 }
+  ],
+  nt: [
+    { name: 'Matthew', abbr: 'mat', chapters: 28 },
+    { name: 'Mark', abbr: 'mrk', chapters: 16 },
+    { name: 'Luke', abbr: 'luk', chapters: 24 },
+    { name: 'John', abbr: 'jhn', chapters: 21 },
+    { name: 'Acts', abbr: 'act', chapters: 28 },
+    { name: 'Romans', abbr: 'rom', chapters: 16 },
+    { name: '1 Corinthians', abbr: '1co', chapters: 16 },
+    { name: '2 Corinthians', abbr: '2co', chapters: 13 },
+    { name: 'Galatians', abbr: 'gal', chapters: 6 },
+    { name: 'Ephesians', abbr: 'eph', chapters: 6 },
+    { name: 'Philippians', abbr: 'php', chapters: 4 },
+    { name: 'Colossians', abbr: 'col', chapters: 4 },
+    { name: '1 Thessalonians', abbr: '1th', chapters: 5 },
+    { name: '2 Thessalonians', abbr: '2th', chapters: 3 },
+    { name: '1 Timothy', abbr: '1ti', chapters: 6 },
+    { name: '2 Timothy', abbr: '2ti', chapters: 4 },
+    { name: 'Titus', abbr: 'tit', chapters: 3 },
+    { name: 'Philemon', abbr: 'phm', chapters: 1 },
+    { name: 'Hebrews', abbr: 'heb', chapters: 13 },
+    { name: 'James', abbr: 'jas', chapters: 5 },
+    { name: '1 Peter', abbr: '1pe', chapters: 5 },
+    { name: '2 Peter', abbr: '2pe', chapters: 3 },
+    { name: '1 John', abbr: '1jn', chapters: 5 },
+    { name: '2 John', abbr: '2jn', chapters: 1 },
+    { name: '3 John', abbr: '3jn', chapters: 1 },
+    { name: 'Jude', abbr: 'jud', chapters: 1 },
+    { name: 'Revelation', abbr: 'rev', chapters: 22 }
+  ]
+};
+
+const ALL_BOOKS = [...BIBLE_BOOKS.ot, ...BIBLE_BOOKS.nt];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  tab: 'bible',
+  view: 'books', // books | chapters | verses
+  testament: 'ot',
+  book: null,
+  chapter: null,
+  verses: [],
+  loading: false,
+  // Audio
+  playing: false,
+  paused: false,
+  audioMode: null, // 'chapter' | 'verse'
+  currentVerseIdx: 0,
+  repeatCount: 5,
+  currentRepeat: 0,
+  totalRepeats: 5,
+  audioQueue: [],
+  synth: window.speechSynthesis,
+  utterance: null,
+};
+
+const cache = {};
+
+// ============================================================
+// AUDIO ENGINE
+// ============================================================
+function getRepeatCount() {
+  return parseInt(document.getElementById('repeat-select').value) || 1;
+}
+
+function updateRepeat() {
+  state.repeatCount = getRepeatCount();
+  state.totalRepeats = state.repeatCount;
+}
+
+function showAudioBar(title) {
+  document.getElementById('audio-bar').classList.add('visible');
+  document.getElementById('audio-title').textContent = title;
+}
+
+function updatePlayBtn(playing) {
+  document.getElementById('play-btn').textContent = playing ? '⏸' : '▶';
+}
+
+function updateRepeatProgress() {
+  const el = document.getElementById('repeat-progress');
+  if (state.totalRepeats > 1) {
+    el.textContent = `${state.currentRepeat} / ${state.totalRepeats} plays`;
+  } else {
+    el.textContent = '';
+  }
+  const pct = state.totalRepeats > 0 ? (state.currentRepeat / state.totalRepeats) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+}
+
+function highlightVerse(idx) {
+  document.querySelectorAll('.verse-item').forEach(el => el.classList.remove('playing'));
+  const el = document.querySelector(`.verse-item[data-idx="${idx}"]`);
+  if (el) {
+    el.classList.add('playing');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function speakText(text, onEnd) {
+  if (!state.synth) { if (onEnd) onEnd(); return; }
+  state.synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.88;
+  utt.pitch = 1.0;
+  utt.volume = 1.0;
+  utt.lang = 'en-US';
+  // Try to pick a good voice
+  const voices = state.synth.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Daniel')));
+  if (preferred) utt.voice = preferred;
+  utt.onend = () => { if (onEnd) onEnd(); };
+  utt.onerror = () => { if (onEnd) onEnd(); };
+  state.utterance = utt;
+  state.synth.speak(utt);
+}
+
+function playChapter(verses, bookName, chapterNum) {
+  state.synth.cancel();
+  state.audioMode = 'chapter';
+  state.audioQueue = verses.map(v => `Verse ${v.verse}. ${v.text}`);
+  state.currentVerseIdx = 0;
+  state.currentRepeat = 0;
+  state.totalRepeats = getRepeatCount();
+  state.playing = true;
+  state.paused = false;
+  showAudioBar(`${bookName} Chapter ${chapterNum}`);
+  updatePlayBtn(true);
+  updateRepeatProgress();
+  playNextInQueue();
+}
+
+function playVerse(verse, text, bookName, chapterNum) {
+  state.synth.cancel();
+  state.audioMode = 'verse';
+  state.audioQueue = [`${bookName} Chapter ${chapterNum} Verse ${verse}. ${text}`];
+  state.currentVerseIdx = 0;
+  state.currentRepeat = 0;
+  state.totalRepeats = getRepeatCount();
+  state.playing = true;
+  state.paused = false;
+  showAudioBar(`${bookName} ${chapterNum}:${verse}`);
+  updatePlayBtn(true);
+  updateRepeatProgress();
+  playNextInQueue();
+}
+
+function playNextInQueue() {
+  if (!state.playing) return;
+
+  if (state.currentVerseIdx >= state.audioQueue.length) {
+    // Finished one full pass
+    state.currentRepeat++;
+    updateRepeatProgress();
+
+    if (state.currentRepeat >= state.totalRepeats) {
+      // All repeats done
+      finishPlayback();
+      return;
+    }
+    // Reset for next repeat
+    state.currentVerseIdx = 0;
+  }
+
+  const text = state.audioQueue[state.currentVerseIdx];
+  // Highlight verse in view
+  if (state.audioMode === 'chapter') {
+    highlightVerse(state.currentVerseIdx);
+  }
+
+  speakText(text, () => {
+    if (!state.playing) return;
+    if (state.paused) return;
+    state.currentVerseIdx++;
+    playNextInQueue();
+  });
+}
+
+function finishPlayback() {
+  state.playing = false;
+  state.paused = false;
+  updatePlayBtn(false);
+  document.querySelectorAll('.verse-item').forEach(el => el.classList.remove('playing'));
+  document.getElementById('repeat-progress').textContent = '✓ Done!';
+  setTimeout(() => { document.getElementById('repeat-progress').textContent = ''; }, 3000);
+  showToast('✅ Playback complete!');
+}
+
+function togglePlay() {
+  if (!state.synth) { showToast('Audio not supported on this browser'); return; }
+  if (state.playing && !state.paused) {
+    state.paused = true;
+    state.playing = false;
+    state.synth.pause();
+    updatePlayBtn(false);
+  } else if (state.paused) {
+    state.paused = false;
+    state.playing = true;
+    state.synth.resume();
+    updatePlayBtn(true);
+  } else {
+    showToast('Select a verse or chapter to play');
+  }
+}
+
+function stopAudio() {
+  state.synth.cancel();
+  state.playing = false;
+  state.paused = false;
+  state.currentRepeat = 0;
+  updatePlayBtn(false);
+  updateRepeatProgress();
+  document.querySelectorAll('.verse-item').forEach(el => el.classList.remove('playing'));
+}
+
+function prevTrack() {
+  if (state.audioMode === 'chapter' && state.currentVerseIdx > 0) {
+    state.currentVerseIdx = Math.max(0, state.currentVerseIdx - 2);
+    state.synth.cancel();
+    setTimeout(playNextInQueue, 100);
+  }
+}
+
+// ============================================================
+// API FETCH
+// ============================================================
+async function fetchChapter(book, chapter) {
+  const key = `${book}_${chapter}`;
+  if (cache[key]) return cache[key];
+  try {
+    const res = await fetch(`https://bible-api.com/${book}+${chapter}?translation=kjv`);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    if (!data.verses || data.verses.length === 0) throw new Error('No verses');
+    cache[key] = data.verses;
+    return data.verses;
+  } catch (e) {
+    // Fallback with sample data
+    return null;
+  }
+}
+
+// ============================================================
+// VIEWS
+// ============================================================
+function renderBooksView() {
+  state.view = 'books';
+  const v = document.getElementById('bible-view');
+  const allBooks = state.testament === 'ot' ? BIBLE_BOOKS.ot : BIBLE_BOOKS.nt;
+  v.innerHTML = `
+    <div class="section-title">${state.testament === 'ot' ? '📜 Old Testament' : '✝ New Testament'}</div>
+    <div class="testament-tabs">
+      <button class="tab-btn ${state.testament === 'ot' ? 'active' : ''}" onclick="setTestament('ot')">Old Testament</button>
+      <button class="tab-btn ${state.testament === 'nt' ? 'active' : ''}" onclick="setTestament('nt')">New Testament</button>
+    </div>
+    <div class="book-grid">
+      ${allBooks.map(b => `
+        <div class="book-card" onclick="selectBook('${b.abbr}','${b.name}',${b.chapters})">
+          <div class="bname">${b.name}</div>
+          <div class="bnum">${b.chapters} ch</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function setTestament(t) {
+  state.testament = t;
+  renderBooksView();
+}
+
+function selectBook(abbr, name, chapters) {
+  state.book = { abbr, name, chapters };
+  renderChaptersView();
+}
+
+function renderChaptersView() {
+  state.view = 'chapters';
+  const v = document.getElementById('bible-view');
+  const nums = Array.from({ length: state.book.chapters }, (_, i) => i + 1);
+  v.innerHTML = `
+    <div class="breadcrumb">
+      <span class="breadcrumb-item" onclick="renderBooksView()">📚 Books</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item current">${state.book.name}</span>
+    </div>
+    <div class="section-title">📖 ${state.book.name}</div>
+    <div class="chapter-grid">
+      ${nums.map(n => `
+        <div class="ch-btn" onclick="selectChapter(${n})">
+          ${n}
+          <span class="play-icon">▶</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectChapter(num) {
+  state.chapter = num;
+  renderVersesView(num);
+}
+
+async function renderVersesView(num) {
+  state.view = 'verses';
+  const v = document.getElementById('bible-view');
+  v.innerHTML = `
+    <div class="breadcrumb">
+      <span class="breadcrumb-item" onclick="renderBooksView()">📚 Books</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item" onclick="renderChaptersView()">${state.book.name}</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item current">Chapter ${num}</span>
+    </div>
+    <div class="loading"><div class="spinner"></div><p>Loading scripture...</p></div>
+  `;
+
+  const verses = await fetchChapter(state.book.abbr, num);
+
+  if (!verses) {
+    v.innerHTML = `
+      <div class="breadcrumb">
+        <span class="breadcrumb-item" onclick="renderBooksView()">📚 Books</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-item" onclick="renderChaptersView()">${state.book.name}</span>
+        <span class="breadcrumb-sep">›</span>
+        <span class="breadcrumb-item current">Chapter ${num}</span>
+      </div>
+      <div class="error-msg">
+        <p>⚠️ Could not load scripture.<br>Please check your internet connection.</p>
+        <button class="retry-btn" onclick="selectChapter(${num})">🔄 Try Again</button>
+      </div>
+    `;
+    return;
+  }
+
+  state.verses = verses;
+
+  v.innerHTML = `
+    <div class="breadcrumb">
+      <span class="breadcrumb-item" onclick="renderBooksView()">📚 Books</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item" onclick="renderChaptersView()">${state.book.name}</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item current">Chapter ${num}</span>
+    </div>
+    <div class="chapter-header">
+      <div class="chapter-name">${state.book.name} ${num}</div>
+      <button class="play-chapter-btn" onclick="playChapterHandler()">▶ Play Chapter</button>
+    </div>
+    <div id="verses-list">
+      ${verses.map((vv, i) => `
+        <div class="verse-item" data-idx="${i}" onclick="playVerseHandler(${vv.verse},'${escStr(vv.text)}')">
+          <div class="vnum">${vv.verse}</div>
+          <div class="vtext">${vv.text.trim()}</div>
+          <button class="play-verse-btn" onclick="event.stopPropagation();playVerseHandler(${vv.verse},'${escStr(vv.text)}')">▶</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function escStr(s) {
+  return s.replace(/'/g, "\\'").replace(/\n/g, ' ').trim();
+}
+
+function playChapterHandler() {
+  playChapter(state.verses, state.book.name, state.chapter);
+}
+
+function playVerseHandler(verseNum, text) {
+  playVerse(verseNum, text, state.book.name, state.chapter);
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`screen-${tab}`).classList.add('active');
+  document.getElementById(`nav-${tab}`).classList.add('active');
+}
+
+// ============================================================
+// STUDY GUIDE
+// ============================================================
+const STUDY_DATA = {
+  gen: {
+    title: 'Genesis', subtitle: 'The Book of Beginnings',
+    overview: 'Genesis records the creation of the world, the fall of man, the flood, and the beginnings of God\'s covenant with Abraham and his descendants.',
+    themes: ['Creation', 'Fall & Redemption', 'Covenant', 'Faith', 'Providence'],
+    keyVerses: [
+      { ref: 'Genesis 1:1', text: 'In the beginning God created the heaven and the earth.' },
+      { ref: 'Genesis 12:2-3', text: 'And I will make of thee a great nation, and I will bless thee, and make thy name great; and thou shalt be a blessing.' },
+      { ref: 'Genesis 50:20', text: 'But as for you, ye thought evil against me; but God meant it unto good...' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: The Power of God\'s Word', text: 'God spoke the world into existence. His word carries creative power. In your life, speak God\'s word with faith and authority.' },
+      { title: 'Lesson 2: Consequences of Disobedience', text: 'Adam and Eve\'s fall shows us that disobedience to God brings serious consequences. But God\'s mercy provides a way of restoration.' },
+      { title: 'Lesson 3: Walking by Faith like Abraham', text: 'Abraham left his homeland trusting only God\'s promise. Faith means moving forward before you see the complete picture.' }
+    ]
+  },
+  exo: {
+    title: 'Exodus', subtitle: 'The Book of Deliverance',
+    overview: 'Exodus tells the story of Israel\'s deliverance from Egyptian slavery through Moses, the giving of the Law at Sinai, and the construction of the Tabernacle.',
+    themes: ['Deliverance', 'Law', 'Worship', 'Moses', 'God\'s Power'],
+    keyVerses: [
+      { ref: 'Exodus 3:14', text: 'And God said unto Moses, I AM THAT I AM: and he said, Thus shalt thou say unto the children of Israel, I AM hath sent me unto you.' },
+      { ref: 'Exodus 14:14', text: 'The LORD shall fight for you, and ye shall hold your peace.' },
+      { ref: 'Exodus 20:3', text: 'Thou shalt have no other gods before me.' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: God Hears His People', text: 'God heard the cry of Israel in bondage. No matter what affliction you face, God hears and He acts on behalf of those who trust Him.' },
+      { title: 'Lesson 2: The Power of Obedience', text: 'Each plague shows God\'s supremacy over false gods. Obedience to God positions us for supernatural deliverance.' },
+      { title: 'Lesson 3: God\'s Presence is Essential', text: 'The Tabernacle symbolized God dwelling among His people. Seek God\'s presence daily — it is your greatest asset.' }
+    ]
+  },
+  psa: {
+    title: 'Psalms', subtitle: 'Songs of Praise & Prayer',
+    overview: 'Psalms is the hymnbook of Israel — 150 poems and songs covering every human emotion, from praise and thanksgiving to lament and repentance.',
+    themes: ['Praise', 'Prayer', 'Faith', 'Trust', 'Worship'],
+    keyVerses: [
+      { ref: 'Psalm 23:1', text: 'The LORD is my shepherd; I shall not want.' },
+      { ref: 'Psalm 119:105', text: 'Thy word is a lamp unto my feet, and a light unto my path.' },
+      { ref: 'Psalm 91:1', text: 'He that dwelleth in the secret place of the most High shall abide under the shadow of the Almighty.' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Worship in Every Season', text: 'The Psalms show us how to praise in good times and cry out in hard times. Worship is not just for when life is good.' },
+      { title: 'Lesson 2: The Word as Your Guide', text: 'Psalm 119 is the longest chapter in the Bible, devoted entirely to God\'s Word. Make scripture your daily compass.' },
+      { title: 'Lesson 3: God\'s Protection', text: 'Psalm 91 promises divine protection to those who dwell in God\'s presence. Stay close to God and He will be your shield.' }
+    ]
+  },
+  pro: {
+    title: 'Proverbs', subtitle: 'Wisdom for Daily Living',
+    overview: 'Proverbs contains practical wisdom for everyday life — on work, relationships, finances, speech, character, and the fear of God.',
+    themes: ['Wisdom', 'Character', 'Work', 'Finance', 'Speech', 'Fear of God'],
+    keyVerses: [
+      { ref: 'Proverbs 3:5-6', text: 'Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.' },
+      { ref: 'Proverbs 4:7', text: 'Wisdom is the principal thing; therefore get wisdom: and with all thy getting get understanding.' },
+      { ref: 'Proverbs 22:1', text: 'A good name is rather to be chosen than great riches...' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Wisdom Above All', text: 'Proverbs prioritises wisdom above wealth. True success comes from godly wisdom applied consistently to daily decisions.' },
+      { title: 'Lesson 2: Your Words Have Power', text: 'Many proverbs deal with speech. Words can build or destroy. Train yourself to speak words of life, truth, and kindness.' },
+      { title: 'Lesson 3: Diligence Leads to Prosperity', text: 'Proverbs repeatedly contrasts the diligent with the lazy. Excellence in your work is a form of worship to God.' }
+    ]
+  },
+  isa: {
+    title: 'Isaiah', subtitle: 'The Gospel in the Old Testament',
+    overview: 'Isaiah contains powerful prophecies of judgment and hope, including detailed prophecies about the coming Messiah that were fulfilled in Jesus Christ.',
+    themes: ['Prophecy', 'Messiah', 'Salvation', 'Holiness', 'Comfort'],
+    keyVerses: [
+      { ref: 'Isaiah 40:31', text: 'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles...' },
+      { ref: 'Isaiah 53:5', text: 'But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him...' },
+      { ref: 'Isaiah 9:6', text: 'For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder...' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Waiting on God Brings Renewal', text: 'Isaiah 40:31 assures us that those who wait on God receive supernatural strength. Don\'t rush ahead of God — wait and soar.' },
+      { title: 'Lesson 2: The Suffering Servant', text: 'Isaiah 53 predicts Christ\'s sacrifice 700 years in advance. This confirms that God\'s plan of salvation was never an afterthought.' },
+      { title: 'Lesson 3: God\'s Comfort in Hard Times', text: 'Isaiah 40 opens with "Comfort ye my people." God always follows seasons of judgment with seasons of comfort for those who return to Him.' }
+    ]
+  },
+  mat: {
+    title: 'Matthew', subtitle: 'The Kingdom Gospel',
+    overview: 'Matthew presents Jesus as the promised Messiah and King of Israel, fulfilling Old Testament prophecy and establishing the Kingdom of Heaven through His teachings and miracles.',
+    themes: ['Kingdom of Heaven', 'Fulfillment', 'Discipleship', 'The Messiah', 'The Church'],
+    keyVerses: [
+      { ref: 'Matthew 6:33', text: 'But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.' },
+      { ref: 'Matthew 28:19-20', text: 'Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost...' },
+      { ref: 'Matthew 5:16', text: 'Let your light so shine before men, that they may see your good works, and glorify your Father which is in heaven.' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: The Sermon on the Mount', text: 'Matthew 5-7 contains the most complete ethical teaching of Jesus. True discipleship transforms character from the inside out.' },
+      { title: 'Lesson 2: The Great Commission', text: 'Every believer is commissioned to make disciples. Evangelism is not optional — it is the mission Jesus gave to His Church.' },
+      { title: 'Lesson 3: Seek First the Kingdom', text: 'Matthew 6:33 is a divine principle: prioritise God and His ways, and your needs will be supernaturally provided for.' }
+    ]
+  },
+  jhn: {
+    title: 'John', subtitle: 'The Gospel of Life',
+    overview: 'John presents Jesus as the eternal Word made flesh, the divine Son of God, full of grace and truth — performing seven signs to reveal His glory and call people to faith.',
+    themes: ['Eternal Life', 'Faith', 'Light vs Darkness', 'Love', 'The Holy Spirit'],
+    keyVerses: [
+      { ref: 'John 3:16', text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
+      { ref: 'John 1:1', text: 'In the beginning was the Word, and the Word was with God, and the Word was God.' },
+      { ref: 'John 14:6', text: 'Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Jesus is the Word', text: 'John 1 reveals Jesus as the pre-existent Word of God. This confirms His divine nature — He is fully God and fully man.' },
+      { title: 'Lesson 2: Born Again', text: 'John 3 introduces the concept of spiritual rebirth. To enter God\'s kingdom requires a transformation that only the Holy Spirit can accomplish.' },
+      { title: 'Lesson 3: The Holy Spirit as Comforter', text: 'John 14-16 reveals the ministry of the Holy Spirit. He guides, teaches, convicts, and empowers every believer.' }
+    ]
+  },
+  rom: {
+    title: 'Romans', subtitle: 'The Gospel of Righteousness',
+    overview: 'Romans is Paul\'s most systematic presentation of the gospel — covering sin, salvation by faith, justification, sanctification, and God\'s sovereign plan for Israel and the Gentiles.',
+    themes: ['Justification', 'Faith', 'Righteousness', 'Grace', 'Sanctification'],
+    keyVerses: [
+      { ref: 'Romans 8:28', text: 'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.' },
+      { ref: 'Romans 1:16', text: 'For I am not ashamed of the gospel of Christ: for it is the power of God unto salvation to every one that believeth...' },
+      { ref: 'Romans 12:1', text: 'I beseech you therefore, brethren, by the mercies of God, that ye present your bodies a living sacrifice, holy, acceptable unto God...' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Salvation by Faith Alone', text: 'Romans 3-5 establishes that righteousness comes only through faith in Christ. No human effort or religion can earn salvation.' },
+      { title: 'Lesson 2: Life in the Spirit', text: 'Romans 8 is the greatest chapter on the Holy Spirit. Living by the Spirit means victory over sin and confidence in God\'s love.' },
+      { title: 'Lesson 3: Total Surrender', text: 'Romans 12:1-2 calls for complete surrender to God. The transformed mind is your greatest weapon against the patterns of this world.' }
+    ]
+  },
+  rev: {
+    title: 'Revelation', subtitle: 'The Victory of God',
+    overview: 'Revelation is the prophetic conclusion of the Bible — revealing the risen Christ\'s majesty, the ultimate defeat of evil, and the glorious new creation where God dwells with His people forever.',
+    themes: ['Second Coming', 'Judgment', 'Victory', 'New Creation', 'Worship'],
+    keyVerses: [
+      { ref: 'Revelation 1:8', text: 'I am Alpha and Omega, the beginning and the ending, saith the Lord, which is, and which was, and which is to come, the Almighty.' },
+      { ref: 'Revelation 21:4', text: 'And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying...' },
+      { ref: 'Revelation 22:20', text: 'He which testifieth these things saith, Surely I come quickly. Amen. Even so, come, Lord Jesus.' }
+    ],
+    lessons: [
+      { title: 'Lesson 1: Jesus Reigns Supreme', text: 'Revelation 1 presents the glorified Christ in His full majesty. The Jesus who walked in sandals now reigns with all authority in heaven and earth.' },
+      { title: 'Lesson 2: Endurance in Trials', text: 'The seven churches in Revelation 2-3 receive specific calls to persevere. Our trials are temporary; the crown of life is eternal.' },
+      { title: 'Lesson 3: The Certainty of God\'s Victory', text: 'Revelation ends with God\'s complete triumph over evil. As a believer, you are on the winning side — live accordingly!' }
+    ]
+  }
+};
+
+function loadStudyGuide(abbr) {
+  const container = document.getElementById('study-content');
+  if (!abbr) { container.innerHTML = ''; return; }
+  const data = STUDY_DATA[abbr];
+  if (!data) {
+    container.innerHTML = `<div style="color:var(--text3);text-align:center;padding:40px;">Study guide for this book is coming soon!<br><br>📖 You can still read and listen to this book in the Bible tab.</div>`;
+    return;
+  }
+  container.innerHTML = `
+    <div class="study-card">
+      <div class="study-card-title">📖 Overview</div>
+      <p><strong style="color:var(--gold)">${data.subtitle}</strong></p>
+      <p style="margin-top:8px;">${data.overview}</p>
+      <div class="theme-pills">${data.themes.map(t => `<span class="pill">${t}</span>`).join('')}</div>
+    </div>
+
+    <div class="study-card">
+      <div class="study-card-title">✨ Key Verses</div>
+      ${data.keyVerses.map(kv => `
+        <div class="key-verse">
+          <div class="ref">📍 ${kv.ref}</div>
+          <div class="txt">"${kv.text}"</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="study-card">
+      <div class="study-card-title">🎓 Lessons & Application</div>
+      ${data.lessons.map(l => `
+        <div class="lesson-item">
+          <div class="lesson-title">▸ ${l.title}</div>
+          <div class="lesson-text">${l.text}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// Populate study book selector
+function populateStudyBooks() {
+  const sel = document.getElementById('study-book-select');
+  const otGroup = document.createElement('optgroup');
+  otGroup.label = '— Old Testament —';
+  BIBLE_BOOKS.ot.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.abbr; opt.textContent = b.name;
+    otGroup.appendChild(opt);
+  });
+  const ntGroup = document.createElement('optgroup');
+  ntGroup.label = '— New Testament —';
+  BIBLE_BOOKS.nt.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.abbr; opt.textContent = b.name;
+    ntGroup.appendChild(opt);
+  });
+  sel.appendChild(otGroup);
+  sel.appendChild(ntGroup);
+}
+
+// ============================================================
+// NOTES
+// ============================================================
+function saveNote() {
+  const text = document.getElementById('notes-area').value.trim();
+  if (!text) { showToast('Write something first!'); return; }
+  const notes = JSON.parse(localStorage.getItem('dha_notes') || '[]');
+  notes.unshift({ text, date: new Date().toLocaleDateString(), time: new Date().toLocaleTimeString() });
+  localStorage.setItem('dha_notes', JSON.stringify(notes));
+  document.getElementById('note-saved').style.display = 'block';
+  setTimeout(() => { document.getElementById('note-saved').style.display = 'none'; }, 2000);
+  loadSavedNotes();
+}
+
+function loadSavedNotes() {
+  const notes = JSON.parse(localStorage.getItem('dha_notes') || '[]');
+  const el = document.getElementById('saved-notes-list');
+  if (!notes.length) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="section-title" style="margin-top:12px">📋 Saved Notes</div>` +
+    notes.slice(0, 5).map((n, i) => `
+      <div class="study-card" style="margin-bottom:8px">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${n.date} ${n.time}</div>
+        <div style="font-size:14px;color:var(--text2);line-height:1.6">${n.text.substring(0, 200)}${n.text.length > 200 ? '...' : ''}</div>
+      </div>
+    `).join('');
+}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function openSearch() {
+  document.getElementById('search-overlay').classList.add('open');
+  document.getElementById('search-input').focus();
+}
+
+function closeSearch() {
+  document.getElementById('search-overlay').classList.remove('open');
+}
+
+let searchTimeout;
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('search-input').addEventListener('input', e => {
+    clearTimeout(searchTimeout);
+    const q = e.target.value.trim();
+    if (q.length < 3) return;
+    searchTimeout = setTimeout(() => searchBible(q), 600);
+  });
+});
+
+async function searchBible(query) {
+  const container = document.getElementById('search-results');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching...</p></div>';
+  try {
+    const res = await fetch(`https://bible-api.com/?q=${encodeURIComponent(query)}&translation=kjv`);
+    const data = await res.json();
+    if (!data.results || data.results.length === 0) {
+      container.innerHTML = '<div style="text-align:center;color:var(--text3);padding:40px;">No results found</div>';
+      return;
+    }
+    container.innerHTML = data.results.slice(0, 15).map(r => {
+      const highlighted = r.text.replace(new RegExp(query, 'gi'), m => `<em>${m}</em>`);
+      return `
+        <div class="search-result-item" onclick="goToVerse('${r.book_name}','${r.chapter}')">
+          <div class="search-ref">📍 ${r.reference}</div>
+          <div class="search-text">${highlighted.trim()}</div>
+        </div>
+      `;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<div style="text-align:center;color:var(--text3);padding:40px;">Search failed. Check your connection.</div>';
+  }
+}
+
+function goToVerse(bookName, chapter) {
+  closeSearch();
+  switchTab('bible');
+  const book = ALL_BOOKS.find(b => b.name.toLowerCase() === bookName.toLowerCase());
+  if (book) {
+    state.book = book;
+    state.chapter = parseInt(chapter);
+    renderVersesView(parseInt(chapter));
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+  // Hide splash
+  setTimeout(() => {
+    const sp = document.getElementById('splash');
+    sp.style.opacity = '0';
+    setTimeout(() => sp.remove(), 600);
+  }, 2200);
+
+  // Service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Load voices
+  if (window.speechSynthesis) {
+    speechSynthesis.getVoices();
+    speechSynthesis.onvoiceschanged = () => { speechSynthesis.getVoices(); };
+  }
+
+  // Render
+  renderBooksView();
+  populateStudyBooks();
+  loadSavedNotes();
+});
+</script>
+</body>
+</html>
